@@ -5,6 +5,6 @@ import App from './App.js'
 hydrateRoot(
   document.getElementById('root')!,
   <StrictMode>
-    <App initialPath={window.location.pathname} />
+    <App />
   </StrictMode>,
 )

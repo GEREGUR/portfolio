@@ -1,60 +1,46 @@
+import { Link, NavLink } from "react-router";
 import { ToolbarButton } from "./ToolbarButton.js";
-import type { Page, RoutePath } from "../types.js";
+import type { RoutePath } from "../types.js";
 
 type TopbarProps = {
-  page: Page;
   compact: boolean;
   amber: boolean;
   grid: boolean;
-  onNavigate: (path: RoutePath) => void;
   onToggleCompact: () => void;
   onToggleAmber: () => void;
   onToggleGrid: () => void;
 };
 
-const navItems: { label: string; page: Page; path: RoutePath }[] = [
-  { label: "PROFILE", page: "profile", path: "/" },
-  { label: "PROJECTS", page: "projects", path: "/projects" },
-  { label: "CONTACT", page: "contact", path: "/contact" },
+const navItems: { label: string; path: RoutePath; end?: boolean }[] = [
+  { label: "PROFILE", path: "/", end: true },
+  { label: "PROJECTS", path: "/projects" },
+  { label: "CONTACT", path: "/contact" },
 ];
 
 export function Topbar({
-  page,
   compact,
   amber,
   grid,
-  onNavigate,
   onToggleCompact,
   onToggleAmber,
   onToggleGrid,
 }: TopbarProps) {
   return (
     <header className="topbar">
-      <a
-        className="brand"
-        href="/"
-        aria-label="Egor Rubailo portfolio home"
-        onClick={(event) => {
-          event.preventDefault();
-          onNavigate("/");
-        }}
-      >
+      <Link className="brand" to="/" aria-label="Egor Rubailo portfolio home">
         EGOR.RUBAILO
-      </a>
+      </Link>
 
       <nav>
         {navItems.map((item) => (
-          <a
-            className={page === item.page ? "active-route" : ""}
-            href={item.path}
+          <NavLink
+            className={({ isActive }) => (isActive ? "active-route" : "")}
+            end={item.end}
             key={item.path}
-            onClick={(event) => {
-              event.preventDefault();
-              onNavigate(item.path);
-            }}
+            to={item.path}
           >
             {item.label}
-          </a>
+          </NavLink>
         ))}
       </nav>
 

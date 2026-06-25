@@ -1,5 +1,21 @@
-// @ts-nocheck
 import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+
+type Project = {
+  id: string;
+  name: string;
+  year: string;
+  role: string;
+  status: "LIVE" | "BOT";
+  url: string;
+  description: string;
+  stack: string[];
+};
+
+type Page = "profile" | "projects" | "contact";
+type RoutePath = "/" | "/projects" | "/contact";
+type LogEntry = { id: number; time: string; message: string };
+type LogFn = (message: string) => void;
 
 const profile = {
   name: "Egor Rubailo",
@@ -22,7 +38,7 @@ const skills = [
   "Rust",
 ];
 
-const projects = [
+const projects: Project[] = [
   {
     id: "company-central",
     name: "Company Central",
@@ -65,28 +81,31 @@ const projects = [
   },
 ];
 
-const contactLinks = [
+const contactLinks: [string, string][] = [
   ["SOURCE", "e11-latest.vercel.app"],
   ["LOCATION", "Moscow"],
   ["AVAILABILITY", "Open to collaborate"],
 ];
 
-const pages = {
+const pages: Record<RoutePath, Page> = {
   "/": "profile",
   "/projects": "projects",
   "/contact": "contact",
 };
 
-function ToolbarButton({ label, active, onClick }) {
+function ToolbarButton({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
-    <button className={active ? "toolbar-button active" : "toolbar-button"} onClick={onClick}>
+    <button
+      className={active ? "toolbar-button active" : "toolbar-button"}
+      onClick={onClick}
+    >
       <span>[{active ? "X" : " "}]</span>
       {label}
     </button>
   );
 }
 
-function SectionTitle({ children, action, onAction }) {
+function SectionTitle({ children, action, onAction }: { children: ReactNode; action?: string; onAction?: () => void }) {
   return (
     <div className="section-title">
       <span>{children}</span>
@@ -99,23 +118,37 @@ function SectionTitle({ children, action, onAction }) {
   );
 }
 
-function ProjectIndex({ selected, setSelected, log }) {
+function ProjectIndex({
+  selected,
+  setSelected,
+  log,
+}: {
+  selected: Project;
+  setSelected: (project: Project) => void;
+  log: LogFn;
+}) {
   return (
     <aside className="panel index-panel">
       <SectionTitle action="SORT">PROJECT INDEX</SectionTitle>
       <div className="index-list">
         {projects.map((project, index) => (
           <button
-            className={selected.id === project.id ? "index-row selected" : "index-row"}
+            className={
+              selected.id === project.id ? "index-row selected" : "index-row"
+            }
             key={project.id}
             onClick={() => {
               setSelected(project);
               log(`OPEN ${project.name.toUpperCase()}`);
             }}
           >
-            <span className="row-num">{String(index + 1).padStart(2, "0")}</span>
+            <span className="row-num">
+              {String(index + 1).padStart(2, "0")}
+            </span>
             <span>{project.name}</span>
-            <span className={`status status-${project.status.toLowerCase()}`}>{project.status}</span>
+            <span className={`status status-${project.status.toLowerCase()}`}>
+              {project.status}
+            </span>
           </button>
         ))}
       </div>
@@ -129,12 +162,15 @@ function ProjectIndex({ selected, setSelected, log }) {
   );
 }
 
-function PortfolioWorkbench({ selected, log }) {
+function PortfolioWorkbench({ selected, log }: { selected: Project; log: LogFn }) {
   const stackPreview = useMemo(() => selected.stack.join(" / "), [selected]);
 
   return (
     <main className="panel workbench-panel">
-      <SectionTitle action="PING" onAction={() => log("CONTACT REQUEST QUEUED")}>
+      <SectionTitle
+        action="PING"
+        onAction={() => log("CONTACT REQUEST QUEUED")}
+      >
         PORTFOLIO WORKBENCH
       </SectionTitle>
       <div className="notice-line">
@@ -148,10 +184,18 @@ function PortfolioWorkbench({ selected, log }) {
         <h1 id="hero-title">{profile.name}</h1>
         <p>{profile.summary}</p>
         <div className="hero-actions">
-          <a className="primary-command" href={selected.url} target="_blank" rel="noreferrer">
+          <a
+            className="primary-command"
+            href={selected.url}
+            target="_blank"
+            rel="noreferrer"
+          >
             VIEW SELECTED PROJECT
           </a>
-          <button className="secondary-command" onClick={() => log(`READ ${selected.id.toUpperCase()}`)}>
+          <button
+            className="secondary-command"
+            onClick={() => log(`READ ${selected.id.toUpperCase()}`)}
+          >
             READ DOSSIER
           </button>
         </div>
@@ -170,7 +214,10 @@ function PortfolioWorkbench({ selected, log }) {
           </thead>
           <tbody>
             {projects.map((project) => (
-              <tr key={project.id} className={selected.id === project.id ? "active-table-row" : ""}>
+              <tr
+                key={project.id}
+                className={selected.id === project.id ? "active-table-row" : ""}
+              >
                 <td>{project.year}</td>
                 <td>{project.name}</td>
                 <td>{project.role}</td>
@@ -202,7 +249,15 @@ function PortfolioWorkbench({ selected, log }) {
   );
 }
 
-function ProjectsPage({ selected, setSelected, log }) {
+function ProjectsPage({
+  selected,
+  setSelected,
+  log,
+}: {
+  selected: Project;
+  setSelected: (project: Project) => void;
+  log: LogFn;
+}) {
   return (
     <main className="panel workbench-panel">
       <SectionTitle action="SYNC" onAction={() => log("PROJECT INDEX SYNCED")}>
@@ -216,7 +271,14 @@ function ProjectsPage({ selected, setSelected, log }) {
 
       <div className="project-grid">
         {projects.map((project) => (
-          <article className={selected.id === project.id ? "project-card active" : "project-card"} key={project.id}>
+          <article
+            className={
+              selected.id === project.id
+                ? "project-card active"
+                : "project-card"
+            }
+            key={project.id}
+          >
             <button
               className="project-card-button"
               onClick={() => {
@@ -248,7 +310,10 @@ function ProjectsPage({ selected, setSelected, log }) {
           </thead>
           <tbody>
             {projects.map((project) => (
-              <tr key={project.id} className={selected.id === project.id ? "active-table-row" : ""}>
+              <tr
+                key={project.id}
+                className={selected.id === project.id ? "active-table-row" : ""}
+              >
                 <td>{project.name}</td>
                 <td>{project.role}</td>
                 <td>{project.stack.join(", ")}</td>
@@ -266,14 +331,20 @@ function ProjectsPage({ selected, setSelected, log }) {
   );
 }
 
-function ContactDirectory({ log }) {
+function ContactDirectory({ log }: { log: LogFn }) {
   return (
     <aside className="panel index-panel">
       <SectionTitle action="COPY">CONTACT MAP</SectionTitle>
       <div className="index-list">
         {contactLinks.map(([label, value], index) => (
-          <button className="index-row" key={label} onClick={() => log(`COPY ${label}`)}>
-            <span className="row-num">{String(index + 1).padStart(2, "0")}</span>
+          <button
+            className="index-row"
+            key={label}
+            onClick={() => log(`COPY ${label}`)}
+          >
+            <span className="row-num">
+              {String(index + 1).padStart(2, "0")}
+            </span>
             <span>{label}</span>
             <span className="status status-live">OK</span>
           </button>
@@ -289,10 +360,13 @@ function ContactDirectory({ log }) {
   );
 }
 
-function ContactPage({ log }) {
+function ContactPage({ log }: { log: LogFn }) {
   return (
     <main className="panel workbench-panel">
-      <SectionTitle action="SEND" onAction={() => log("CONTACT INTENT RECORDED")}>
+      <SectionTitle
+        action="SEND"
+        onAction={() => log("CONTACT INTENT RECORDED")}
+      >
         CONTACT
       </SectionTitle>
       <div className="notice-line">
@@ -305,13 +379,17 @@ function ContactPage({ log }) {
         <div className="terminal-heading">{profile.handle}</div>
         <h1>Let&apos;s build clean frontend systems.</h1>
         <p>
-          Egor is open to frontend work around product interfaces, optimization, UX/UI polish, and readable React or
-          Next.js codebases.
+          Egor is open to frontend work around product interfaces, optimization,
+          UX/UI polish, and readable React or Next.js codebases.
         </p>
       </section>
 
       <div className="contact-command-grid">
-        <a href="https://e11-latest.vercel.app" target="_blank" rel="noreferrer">
+        <a
+          href="https://e11-latest.vercel.app"
+          target="_blank"
+          rel="noreferrer"
+        >
           SOURCE SITE
         </a>
         <a href="https://companycentral.co.uk" target="_blank" rel="noreferrer">
@@ -326,8 +404,8 @@ function ContactPage({ log }) {
   );
 }
 
-function IntelPanel({ selected, logEntries, log }) {
-  const [open, setOpen] = useState("stack");
+function IntelPanel({ selected, logEntries, log }: { selected: Project; logEntries: LogEntry[]; log: LogFn }) {
+  const [open, setOpen] = useState<string>("stack");
 
   return (
     <aside className="panel command-panel">
@@ -376,18 +454,23 @@ function IntelPanel({ selected, logEntries, log }) {
         ))}
       </div>
 
-      <a className="full-command" href={selected.url} target="_blank" rel="noreferrer">
+      <a
+        className="full-command"
+        href={selected.url}
+        target="_blank"
+        rel="noreferrer"
+      >
         OPEN {selected.name.toUpperCase()}
       </a>
     </aside>
   );
 }
 
-function pageFromPath(pathname) {
-  return pages[pathname] ?? "profile";
+function pageFromPath(pathname: string): Page {
+  return pathname in pages ? pages[pathname as RoutePath] : "profile";
 }
 
-function App({ initialPath = "/" }) {
+function App({ initialPath = "/" }: { initialPath?: string }) {
   const [selected, setSelected] = useState(projects[0]);
   const [page, setPage] = useState(() => pageFromPath(initialPath));
   const [grid, setGrid] = useState(true);
@@ -399,13 +482,15 @@ function App({ initialPath = "/" }) {
     { id: 3, time: "09:41:09", message: "STATUS OK" },
   ]);
 
-  function log(message) {
+  function log(message: string) {
     const now = new Date();
     const time = now.toTimeString().slice(0, 8);
-    setLogEntries((entries) => [{ id: now.getTime(), time, message }, ...entries].slice(0, 6));
+    setLogEntries((entries) =>
+      [{ id: now.getTime(), time, message }, ...entries].slice(0, 6),
+    );
   }
 
-  function navigate(path) {
+  function navigate(path: RoutePath) {
     if (typeof window === "undefined") {
       return;
     }
@@ -424,7 +509,9 @@ function App({ initialPath = "/" }) {
   }, []);
 
   return (
-    <div className={`app ${grid ? "show-grid" : ""} ${compact ? "compact" : ""} ${amber ? "amber" : ""}`}>
+    <div
+      className={`app ${grid ? "show-grid" : ""} ${compact ? "compact" : ""} ${amber ? "amber" : ""}`}
+    >
       <header className="topbar">
         <a
           className="brand"
@@ -470,21 +557,39 @@ function App({ initialPath = "/" }) {
           </a>
         </nav>
         <div className="toolbar">
-          <ToolbarButton label="CTRL+O COMPACT" active={compact} onClick={() => setCompact((value) => !value)} />
-          <ToolbarButton label="CTRL+A AMBER" active={amber} onClick={() => setAmber((value) => !value)} />
-          <ToolbarButton label="CTRL+G GRID" active={grid} onClick={() => setGrid((value) => !value)} />
+          <ToolbarButton
+            label="CTRL+O COMPACT"
+            active={compact}
+            onClick={() => setCompact((value) => !value)}
+          />
+          <ToolbarButton
+            label="CTRL+A AMBER"
+            active={amber}
+            onClick={() => setAmber((value) => !value)}
+          />
+          <ToolbarButton
+            label="CTRL+G GRID"
+            active={grid}
+            onClick={() => setGrid((value) => !value)}
+          />
         </div>
       </header>
 
       <div className="system-line" id="top">
         <span>PORTFOLIO INTERFACE</span>
         <span>{profile.role.toUpperCase()}</span>
-        <span>PAGE: {page.toUpperCase()} / MODE: {compact ? "COMPACT" : "STANDARD"}</span>
+        <span>
+          PAGE: {page.toUpperCase()} / MODE: {compact ? "COMPACT" : "STANDARD"}
+        </span>
       </div>
 
       {page === "profile" ? (
         <div className="layout" id="profile">
-          <ProjectIndex selected={selected} setSelected={setSelected} log={log} />
+          <ProjectIndex
+            selected={selected}
+            setSelected={setSelected}
+            log={log}
+          />
           <PortfolioWorkbench selected={selected} log={log} />
           <IntelPanel selected={selected} logEntries={logEntries} log={log} />
         </div>
@@ -492,8 +597,16 @@ function App({ initialPath = "/" }) {
 
       {page === "projects" ? (
         <div className="layout" id="projects">
-          <ProjectIndex selected={selected} setSelected={setSelected} log={log} />
-          <ProjectsPage selected={selected} setSelected={setSelected} log={log} />
+          <ProjectIndex
+            selected={selected}
+            setSelected={setSelected}
+            log={log}
+          />
+          <ProjectsPage
+            selected={selected}
+            setSelected={setSelected}
+            log={log}
+          />
           <IntelPanel selected={selected} logEntries={logEntries} log={log} />
         </div>
       ) : null}
@@ -508,7 +621,11 @@ function App({ initialPath = "/" }) {
 
       <footer className="prompt-bar" id="contact">
         <span>&gt;</span>
-        <input value={`inspect --page=${page} --portfolio=${selected.id} --source=e11-latest`} readOnly aria-label="Command prompt" />
+        <input
+          value={`inspect --page=${page} --portfolio=${selected.id} --source=e11-latest`}
+          readOnly
+          aria-label="Command prompt"
+        />
         <button onClick={() => log("PROMPT EXECUTED")}>ENTER</button>
       </footer>
     </div>

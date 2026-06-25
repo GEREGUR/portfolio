@@ -1,0 +1,27 @@
+{
+  "name": "portfolio-website",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm build:client && tsx src/dev.ts",
+    "build": "pnpm build:client && tsc --noEmit",
+    "build:client": "mkdir -p public/assets && cp src/client/styles.css public/assets/styles.css && vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "latest",
+    "hono": "^4.12.27",
+    "pg": "^8.22.0",
+    "react": "latest",
+    "react-dom": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.17",
+    "@types/pg": "^8.20.0",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@vitejs/plugin-react": "latest",
+    "tsx": "^4.7.1",
+    "typescript": "^5.8.3",
+    "vite": "latest"
+  }
+}

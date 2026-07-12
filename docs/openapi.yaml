@@ -1,0 +1,275 @@
+openapi: 3.1.0
+info:
+  title: Portfolio Backend API
+  version: 1.0.0
+  description: Contact-message API for the portfolio frontend.
+servers:
+  - url: http://localhost:3001
+    description: Local OCaml backend
+  - url: https://portfolio-backend.example.com
+    description: Production backend
+paths:
+  /api/health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Service status
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, service]
+                properties:
+                  ok:
+                    type: boolean
+                  service:
+                    type: string
+  /api/contact:
+    post:
+      summary: Create a contact message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactInput'
+      responses:
+        '201':
+          description: Created message
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ContactMessage'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+    get:
+      summary: List contact messages
+      security:
+        - bearerAuth: []
+        - adminToken: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/ContactStatus'
+      responses:
+        '200':
+          description: Contact messages
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ContactMessage'
+                  pagination:
+                    $ref: '#/components/schemas/Pagination'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/contact/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ContactId'
+    get:
+      summary: Get a contact message
+      security:
+        - bearerAuth: []
+        - adminToken: []
+      responses:
+        '200':
+          description: Contact message
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ContactMessage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      summary: Delete a contact message
+      security:
+        - bearerAuth: []
+        - adminToken: []
+      responses:
+        '200':
+          description: Deleted message
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ContactMessage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/contact/{id}/status:
+    patch:
+      summary: Update message status
+      security:
+        - bearerAuth: []
+        - adminToken: []
+      parameters:
+        - $ref: '#/components/parameters/ContactId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  $ref: '#/components/schemas/ContactStatus'
+      responses:
+        '200':
+          description: Updated message
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ContactMessage'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+    adminToken:
+      type: apiKey
+      in: header
+      name: x-admin-token
+  parameters:
+    ContactId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+  responses:
+    Unauthorized:
+      description: Missing or invalid admin token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Contact message was not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ValidationError:
+      description: Invalid request input
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - $ref: '#/components/schemas/Error'
+              - type: object
+                properties:
+                  error:
+                    type: string
+                  fields:
+                    type: object
+                    additionalProperties:
+                      type: string
+  schemas:
+    ContactStatus:
+      type: string
+      enum: [new, read, archived]
+    ContactInput:
+      type: object
+      required: [name, email, message]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        subject:
+          type: string
+          nullable: true
+          maxLength: 160
+        message:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        company:
+          type: string
+          nullable: true
+          maxLength: 120
+        source:
+          type: string
+          nullable: true
+          maxLength: 120
+    ContactMessage:
+      allOf:
+        - $ref: '#/components/schemas/ContactInput'
+        - type: object
+          required: [id, status, created_at, updated_at]
+          properties:
+            id:
+              type: integer
+            ip_address:
+              type: string
+              nullable: true
+            user_agent:
+              type: string
+              nullable: true
+            status:
+              $ref: '#/components/schemas/ContactStatus'
+            created_at:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
+    Pagination:
+      type: object
+      required: [limit, offset]
+      properties:
+        limit:
+          type: integer
+        offset:
+          type: integer
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

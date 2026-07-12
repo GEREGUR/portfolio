@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { readFile } from "node:fs/promises";
 import { renderApp } from "./client/entry-server.js";
 import { contactRoutes } from "./routes/contact.js";
 
@@ -44,6 +45,18 @@ function renderDocument(pathname: string) {
 
 app.get("/api/health", (c) => {
   return c.json({ ok: true, service: "portfolio-website" });
+});
+
+app.get("/openapi.yaml", async (c) => {
+  try {
+    const spec = await readFile("docs/openapi.yaml", "utf8");
+
+    return c.text(spec, 200, {
+      "Content-Type": "application/yaml; charset=utf-8",
+    });
+  } catch {
+    return c.json({ error: "OpenAPI document not found" }, 404);
+  }
 });
 
 app.get("/", (c) => {

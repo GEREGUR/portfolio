@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { BrowserRouter, Navigate, Route, Routes, StaticRouter, useLocation } from "react-router";
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  StaticRouter,
+  useLocation,
+} from "react-router";
 import { ContactDirectory } from "./components/ContactDirectory.js";
 import { IntelPanel } from "./components/IntelPanel.js";
 import { ProjectIndex } from "./components/ProjectIndex.js";
@@ -22,11 +29,17 @@ function PortfolioShell() {
   const [amber, setAmber] = useState(false);
   const { logEntries, log } = useEventLog();
 
-  const projectIndex = <ProjectIndex selected={selected} setSelected={setSelected} log={log} />;
-  const intelPanel = <IntelPanel selected={selected} logEntries={logEntries} log={log} />;
+  const projectIndex = (
+    <ProjectIndex selected={selected} setSelected={setSelected} log={log} />
+  );
+  const intelPanel = (
+    <IntelPanel selected={selected} logEntries={logEntries} log={log} />
+  );
 
   return (
-    <div className={`app ${grid ? "show-grid" : ""} ${compact ? "compact" : ""} ${amber ? "amber" : ""}`}>
+    <div
+      className={`app ${grid ? "show-grid" : ""} ${compact ? "compact" : ""} ${amber ? "amber" : ""}`}
+    >
       <Topbar
         compact={compact}
         amber={amber}
@@ -54,7 +67,11 @@ function PortfolioShell() {
           element={
             <div className="layout" id="projects">
               {projectIndex}
-              <ProjectsPage selected={selected} setSelected={setSelected} log={log} />
+              <ProjectsPage
+                selected={selected}
+                setSelected={setSelected}
+                log={log}
+              />
               {intelPanel}
             </div>
           }
